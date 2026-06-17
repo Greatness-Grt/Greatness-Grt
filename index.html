@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nashon Nanor — Virtual Assistant</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fbfaf8;
+    --white: #ffffff;
+    --ink: #15171a;
+    --charcoal: #21242a;
+    --slate: #5b6168;
+    --line: #e6e3dd;
+    --accent: #1f3d36;       /* deep pine — single accent colour, used sparingly */
+    --accent-soft: #eef2f0;
+    --gold: #9c8048;          /* muted gold, for tiny highlights only */
+    --shadow: 0 1px 2px rgba(21,23,26,0.04), 0 8px 24px rgba(21,23,26,0.05);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.6;
+    overflow-x: hidden;
+    font-size: 15px;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 22px 56px;
+    background: rgba(251,250,248,0.9);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav-logo {
+    font-family: 'Fraunces', serif; font-size: 19px; font-weight: 500;
+    color: var(--ink); letter-spacing: 0.2px; text-decoration: none;
+  }
+  .nav-links { display: flex; gap: 36px; list-style: none; align-items: center; }
+  .nav-links a { font-size: 13px; color: var(--slate); text-decoration: none; letter-spacing: 0.3px; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--ink); }
+  .nav-cta {
+    background: var(--accent); color: white !important; padding: 10px 22px;
+    border-radius: 3px; font-weight: 500 !important; transition: background 0.2s !important;
+  }
+  .nav-cta:hover { background: var(--ink) !important; }
+
+  /* ── HERO ── */
+  .hero { padding-top: 88px; min-height: 92vh; display: flex; align-items: center; position: relative; }
+  .hero-inner {
+    max-width: 1180px; margin: 0 auto; padding: 80px 56px;
+    display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 90px; align-items: center;
+  }
+  .eyebrow-tag {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-size: 11.5px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 28px;
+  }
+  .eyebrow-tag::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); }
+
+  h1 {
+    font-family: 'Fraunces', serif; font-weight: 500;
+    font-size: clamp(46px, 5.6vw, 72px); line-height: 1.02; letter-spacing: -1px;
+    margin-bottom: 20px; color: var(--ink);
+  }
+
+  .hero-role {
+    font-size: 15px; font-weight: 500; color: var(--charcoal);
+    margin-bottom: 26px; letter-spacing: 0.2px;
+  }
+  .hero-role .sep { color: var(--line); margin: 0 10px; }
+
+  .hero-desc {
+    font-size: 16.5px; color: var(--slate); line-height: 1.75; max-width: 480px;
+    margin-bottom: 36px; font-weight: 400;
+  }
+
+  .hero-meta { display: flex; gap: 22px; margin-bottom: 40px; flex-wrap: wrap; }
+  .hero-meta-item { font-size: 13px; color: var(--slate); display: flex; align-items: center; gap: 7px; }
+  .hero-meta-item .dot { width: 4px; height: 4px; border-radius: 50%; background: var(--line); }
+
+  .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; }
+  .btn-primary {
+    background: var(--accent); color: white; padding: 14px 26px; border-radius: 3px;
+    font-size: 13.5px; font-weight: 500; text-decoration: none;
+    transition: background 0.2s; display: inline-flex; align-items: center; gap: 9px;
+    letter-spacing: 0.2px;
+  }
+  .btn-primary:hover { background: var(--ink); }
+  .btn-outline {
+    background: transparent; color: var(--ink); padding: 14px 26px; border-radius: 3px;
+    font-size: 13.5px; font-weight: 500; text-decoration: none;
+    border: 1px solid var(--line); transition: border-color 0.2s, background 0.2s;
+    display: inline-flex; align-items: center; gap: 9px;
+  }
+  .btn-outline:hover { border-color: var(--ink); background: var(--white); }
+
+  /* credentials card */
+  .cred-card {
+    background: var(--white); border: 1px solid var(--line); border-radius: 6px;
+    box-shadow: var(--shadow); overflow: hidden;
+  }
+  .cred-top { padding: 36px 32px 28px; border-bottom: 1px solid var(--line); }
+  .cred-avatar {
+    width: 56px; height: 56px; border-radius: 4px;
+    background: var(--accent); color: white;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Fraunces', serif; font-size: 22px; font-weight: 500;
+    margin-bottom: 18px;
+  }
+  .cred-name { font-family: 'Fraunces', serif; font-size: 21px; font-weight: 500; margin-bottom: 4px; }
+  .cred-title { font-size: 12.5px; color: var(--slate); letter-spacing: 0.3px; }
+
+  .cred-body { padding: 28px 32px; }
+  .cred-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin-bottom: 24px; }
+  .cred-stat { padding-right: 16px; border-right: 1px solid var(--line); }
+  .cred-stat:last-child { border-right: none; padding-left: 16px; padding-right: 0; }
+  .cred-num { font-family: 'Fraunces', serif; font-size: 25px; font-weight: 500; color: var(--ink); line-height: 1; margin-bottom: 4px; }
+  .cred-label { font-size: 11px; color: var(--slate); letter-spacing: 0.2px; }
+
+  .cred-skills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 22px; }
+  .skill-pill {
+    font-size: 11px; padding: 5px 11px; border-radius: 3px;
+    background: var(--accent-soft); color: var(--accent); font-weight: 500;
+    border: 1px solid rgba(31,61,54,0.08);
+  }
+
+  .cred-status {
+    display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--accent);
+    background: var(--accent-soft); padding: 11px 14px; border-radius: 4px; margin-bottom: 18px;
+  }
+  .status-dot { width: 6px; height: 6px; background: #3a9b6e; border-radius: 50%; }
+
+  .cred-contacts { display: flex; flex-direction: column; gap: 8px; }
+  .contact-link {
+    display: flex; align-items: center; gap: 10px; text-decoration: none;
+    font-size: 12.5px; color: var(--charcoal); padding: 9px 10px; border-radius: 4px;
+    border: 1px solid var(--line); transition: border-color 0.2s, background 0.2s;
+  }
+  .contact-link:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .contact-icon { width: 16px; text-align: center; flex-shrink: 0; }
+
+  /* ── SHARED ── */
+  .eyebrow {
+    font-size: 11.5px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 16px; display: flex; align-items: center; gap: 10px;
+  }
+  .eyebrow::before { content: ''; width: 18px; height: 1px; background: var(--gold); }
+  h2 {
+    font-family: 'Fraunces', serif; font-weight: 500;
+    font-size: clamp(28px, 3.4vw, 40px); line-height: 1.12; letter-spacing: -0.5px; margin-bottom: 18px;
+  }
+  .lede { font-size: 15.5px; color: var(--slate); line-height: 1.8; max-width: 540px; }
+
+  /* ── ABOUT ── */
+  .about { background: var(--white); padding: 110px 56px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .about-inner { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 90px; align-items: start; }
+  .about-text p { font-size: 15.5px; color: var(--slate); line-height: 1.85; margin-bottom: 18px; }
+  .about-text p strong { color: var(--ink); font-weight: 500; }
+
+  .competency-list { display: flex; flex-direction: column; gap: 0; margin-top: 12px; }
+  .competency-item {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 16px 0; border-bottom: 1px solid var(--line);
+  }
+  .competency-item:first-child { border-top: 1px solid var(--line); }
+  .competency-name { font-size: 14.5px; font-weight: 500; color: var(--ink); }
+  .competency-tools { font-size: 12.5px; color: var(--slate); text-align: right; }
+
+  /* ── SERVICES ── */
+  .services { background: var(--bg); padding: 110px 56px; }
+  .services-inner { max-width: 1180px; margin: 0 auto; }
+  .services-head { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: end; margin-bottom: 64px; }
+  .services-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+  .svc-card { background: var(--white); padding: 36px 28px; transition: background 0.25s; }
+  .svc-card:hover { background: var(--accent-soft); }
+  .svc-index { font-family: 'Fraunces', serif; font-size: 13px; color: var(--gold); font-style: italic; margin-bottom: 22px; display: block; }
+  .svc-card h3 { font-family: 'Fraunces', serif; font-size: 19px; font-weight: 500; margin-bottom: 12px; }
+  .svc-card p { font-size: 13px; color: var(--slate); line-height: 1.75; margin-bottom: 18px; }
+  .svc-tools { font-size: 11px; color: var(--accent); letter-spacing: 0.3px; border-top: 1px solid var(--line); padding-top: 14px; }
+
+  /* ── PROJECTS ── */
+  .projects { background: var(--ink); padding: 110px 56px; }
+  .projects-inner { max-width: 1180px; margin: 0 auto; }
+  .projects .eyebrow { color: var(--gold); }
+  .projects .eyebrow::before { background: var(--gold); }
+  .projects h2 { color: white; }
+  .projects .lede { color: rgba(255,255,255,0.45); }
+
+  .proj-list { display: flex; flex-direction: column; gap: 1px; margin-top: 60px; background: rgba(255,255,255,0.08); }
+  .proj-card { background: #1b1d21; padding: 0; }
+  .proj-head { display: flex; align-items: center; justify-content: space-between; padding: 30px 36px; flex-wrap: wrap; gap: 16px; }
+  .proj-index { font-family: 'Fraunces', serif; font-size: 13px; color: var(--gold); font-style: italic; margin-right: 18px; }
+  .proj-name-block { flex: 1; }
+  .proj-name { font-family: 'Fraunces', serif; font-size: 20px; color: white; font-weight: 500; margin-bottom: 4px; }
+  .proj-client { font-size: 12px; color: rgba(255,255,255,0.35); }
+  .proj-pill {
+    font-size: 10.5px; letter-spacing: 1.2px; text-transform: uppercase;
+    border: 1px solid rgba(156,128,72,0.4); color: var(--gold);
+    padding: 6px 13px; border-radius: 20px; white-space: nowrap;
+  }
+  .proj-detail {
+    border-top: 1px solid rgba(255,255,255,0.07); padding: 28px 36px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 44px;
+  }
+  .proj-label { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: rgba(255,255,255,0.3); margin-bottom: 12px; }
+  .proj-text { font-size: 13.5px; color: rgba(255,255,255,0.55); line-height: 1.8; }
+  .proj-results { display: flex; flex-direction: column; gap: 11px; }
+  .proj-result { display: flex; gap: 11px; align-items: flex-start; font-size: 13.5px; color: rgba(255,255,255,0.55); line-height: 1.6; }
+  .proj-result::before { content: '—'; color: var(--gold); flex-shrink: 0; }
+
+  /* ── SHOWCASE ── */
+  .showcase { background: var(--bg); padding: 110px 56px; }
+  .showcase-inner { max-width: 1180px; margin: 0 auto; }
+  .showcase-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 60px; }
+
+  .panel { background: var(--white); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; box-shadow: var(--shadow); }
+  .panel-head { background: var(--ink); padding: 18px 22px; display: flex; justify-content: space-between; align-items: center; }
+  .panel-title { font-family: 'Fraunces', serif; font-size: 16px; color: white; font-weight: 500; }
+  .panel-sub { font-size: 10.5px; color: rgba(255,255,255,0.35); letter-spacing: 0.5px; }
+
+  .cal-grid-wrap { padding: 20px 20px 0; }
+  .day-names { display: grid; grid-template-columns: repeat(7,1fr); text-align: center; font-size: 9.5px; letter-spacing: 0.5px; text-transform: uppercase; color: var(--slate); margin-bottom: 8px; font-weight: 600; }
+  .day-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 3px; }
+  .day { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-size: 12px; border-radius: 4px; position: relative; }
+  .day.blank { pointer-events: none; }
+  .day.today { background: var(--ink); color: white; font-weight: 600; }
+  .day.meeting { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .day.travel { background: #f4ede0; color: var(--gold); font-weight: 600; }
+  .day.blocked { background: #f6e9e7; color: #9c4a3f; font-weight: 600; }
+  .day.has-dot::after { content: ''; position: absolute; bottom: 2px; width: 3px; height: 3px; border-radius: 50%; background: var(--accent); }
+
+  .event-list { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 7px; }
+  .ev { display: flex; align-items: center; gap: 10px; padding: 10px 13px; border-radius: 4px; border-left: 2px solid; }
+  .ev.meeting-ev { background: var(--accent-soft); border-left-color: var(--accent); }
+  .ev.travel-ev { background: #f4ede0; border-left-color: var(--gold); }
+  .ev.email-ev { background: #f4f2ee; border-left-color: var(--slate); }
+  .ev-time { font-size: 11px; color: var(--slate); min-width: 50px; font-weight: 500; }
+  .ev-name { font-size: 12.5px; font-weight: 500; color: var(--ink); }
+
+  .itinerary { padding: 18px 22px 22px; display: flex; flex-direction: column; }
+  .itin-row { display: flex; gap: 14px; padding: 13px 0; position: relative; }
+  .itin-row:not(:last-child)::after { content: ''; position: absolute; left: 16px; top: 46px; bottom: -13px; width: 1px; background: var(--line); }
+  .itin-circle {
+    width: 32px; height: 32px; border-radius: 50%; background: var(--ink); color: white;
+    display: flex; align-items: center; justify-content: center; font-size: 10.5px; font-weight: 600;
+    flex-shrink: 0; z-index: 1;
+  }
+  .itin-content { flex: 1; }
+  .itin-day { font-size: 9.5px; color: var(--slate); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 3px; }
+  .itin-title { font-weight: 500; font-size: 13.5px; color: var(--ink); margin-bottom: 2px; }
+  .itin-detail { font-size: 11.5px; color: var(--slate); line-height: 1.55; }
+
+  .inbox-tabs { display: flex; border-bottom: 1px solid var(--line); }
+  .inbox-tab { padding: 11px 18px; font-size: 11.5px; color: var(--slate); border-bottom: 2px solid transparent; }
+  .inbox-tab.active { color: var(--ink); border-bottom-color: var(--ink); font-weight: 600; }
+  .inbox-list { display: flex; flex-direction: column; }
+  .inbox-item { display: flex; gap: 13px; padding: 13px 20px; border-bottom: 1px solid var(--line); align-items: flex-start; }
+  .inbox-item:last-child { border-bottom: none; }
+  .inbox-item.unread { background: #fafafa; }
+  .inbox-avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--ink); color: white; display: flex; align-items: center; justify-content: center; font-size: 11.5px; font-weight: 600; flex-shrink: 0; font-family: 'Fraunces', serif; }
+  .inbox-preview { flex: 1; min-width: 0; }
+  .inbox-from { font-size: 12.5px; font-weight: 500; margin-bottom: 2px; display: flex; justify-content: space-between; }
+  .inbox-time { font-size: 10.5px; color: var(--slate); font-weight: 400; }
+  .inbox-subj { font-size: 11.5px; color: var(--slate); margin-bottom: 2px; }
+  .inbox-snippet { font-size: 11px; color: #b3aea4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 280px; }
+  .inbox-status { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; flex-shrink: 0; }
+  .unread-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+  .inbox-tag { font-size: 9.5px; padding: 2px 8px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+  .inbox-tag.pending { background: #f6e9e7; color: #9c4a3f; }
+
+  /* ── TESTIMONIALS ── */
+  .testimonials { background: var(--white); padding: 110px 56px; border-top: 1px solid var(--line); }
+  .testi-inner { max-width: 1180px; margin: 0 auto; }
+  .testi-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 24px; margin-top: 60px; }
+  .testi { border: 1px solid var(--line); border-radius: 6px; padding: 32px 28px; }
+  .testi-stars { color: var(--gold); font-size: 13px; margin-bottom: 18px; letter-spacing: 2px; }
+  .testi-text { font-family: 'Fraunces', serif; font-size: 16px; color: var(--charcoal); line-height: 1.75; margin-bottom: 24px; font-weight: 400; font-style: italic; }
+  .testi-author { display: flex; align-items: center; gap: 12px; }
+  .testi-av { width: 36px; height: 36px; border-radius: 50%; background: var(--ink); color: white; display: flex; align-items: center; justify-content: center; font-family: 'Fraunces', serif; font-size: 14px; font-weight: 500; flex-shrink: 0; }
+  .testi-name { font-size: 13px; font-weight: 500; }
+  .testi-role { font-size: 11.5px; color: var(--slate); }
+
+  /* ── PROCESS ── */
+  .process { background: var(--bg); padding: 110px 56px; }
+  .process-inner { max-width: 1180px; margin: 0 auto; }
+  .steps { display: grid; grid-template-columns: repeat(4,1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); margin-top: 60px; }
+  .step { background: var(--white); padding: 34px 26px; }
+  .step-n { font-family: 'Fraunces', serif; font-size: 34px; color: var(--line); font-weight: 500; line-height: 1; margin-bottom: 16px; }
+  .step h4 { font-size: 14.5px; font-weight: 600; margin-bottom: 8px; color: var(--ink); }
+  .step p { font-size: 12.5px; color: var(--slate); line-height: 1.7; }
+
+  /* ── CTA ── */
+  .cta-section { background: var(--ink); padding: 110px 56px; text-align: center; }
+  .cta-inner { max-width: 600px; margin: 0 auto; }
+  .cta-section .eyebrow { justify-content: center; color: var(--gold); }
+  .cta-section .eyebrow::before { background: var(--gold); }
+  .cta-section h2 { color: white; margin-bottom: 16px; }
+  .cta-section p { font-size: 15px; color: rgba(255,255,255,0.45); margin-bottom: 40px; font-weight: 400; line-height: 1.8; }
+  .cta-btns { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .btn-ghost {
+    background: transparent; color: rgba(255,255,255,0.7); padding: 14px 26px; border-radius: 3px;
+    font-size: 13.5px; font-weight: 500; text-decoration: none;
+    border: 1px solid rgba(255,255,255,0.18); transition: border-color 0.2s, background 0.2s;
+    display: inline-flex; align-items: center; gap: 9px;
+  }
+  .btn-ghost:hover { border-color: rgba(255,255,255,0.4); background: rgba(255,255,255,0.04); }
+  .cta-email { margin-top: 26px; font-size: 13px; color: rgba(255,255,255,0.3); }
+
+  /* ── FOOTER ── */
+  footer { background: var(--ink); padding: 0 56px 48px; border-top: 1px solid rgba(255,255,255,0.06); }
+  .footer-inner { max-width: 1180px; margin: 0 auto; padding-top: 48px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; }
+  .footer-logo { font-family: 'Fraunces', serif; font-size: 16px; color: rgba(255,255,255,0.6); font-weight: 500; }
+  .footer-meta { font-size: 12px; color: rgba(255,255,255,0.3); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 1000px) {
+    nav { padding: 18px 24px; }
+    .nav-links { display: none; }
+    .hero-inner { grid-template-columns: 1fr; gap: 50px; padding: 60px 24px; }
+    .about-inner { grid-template-columns: 1fr; gap: 56px; }
+    .services-head { grid-template-columns: 1fr; }
+    .services-grid { grid-template-columns: 1fr 1fr; }
+    .proj-detail { grid-template-columns: 1fr; }
+    .showcase-grid { grid-template-columns: 1fr; }
+    .testi-grid { grid-template-columns: 1fr; }
+    .steps { grid-template-columns: 1fr 1fr; }
+    .about, .services, .projects, .showcase, .testimonials, .process, .cta-section { padding: 72px 24px; }
+    .cta-btns { flex-direction: column; align-items: center; }
+    footer { padding: 0 24px 36px; }
+  }
+  @media (max-width: 600px) {
+    .services-grid { grid-template-columns: 1fr; }
+    .steps { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">Nashon Nanor</a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#projects">Work</a></li>
+    <li><a href="#contact" class="nav-cta">Get in Touch</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="eyebrow-tag">Virtual Assistant · Open to Work</div>
+      <h1>Nashon Nanor</h1>
+      <p class="hero-role">Calendar Management <span class="sep">/</span> Travel Coordination <span class="sep">/</span> Email &amp; Chat Support</p>
+      <p class="hero-desc">I help busy professionals and small business owners stay organised — managing their schedule, inbox, and travel so they can focus on the work that actually grows their business.</p>
+      <div class="hero-meta">
+        <div class="hero-meta-item">Accra, Ghana</div>
+        <div class="hero-meta-item"><span class="dot"></span>GMT Timezone</div>
+        <div class="hero-meta-item"><span class="dot"></span>Available for remote clients worldwide</div>
+      </div>
+      <div class="hero-actions">
+        <a href="https://www.upwork.com/freelancers/~01ebbd7d9c094a5873?mp_source=share" target="_blank" class="btn-primary">View Upwork Profile</a>
+        <a href="mailto:nanornashon@gmail.com" class="btn-outline">Email Me</a>
+        <a href="https://wa.me/233248424858" target="_blank" class="btn-outline">WhatsApp</a>
+      </div>
+    </div>
+
+    <div class="cred-card">
+      <div class="cred-top">
+        <div class="cred-avatar">NN</div>
+        <div class="cred-name">Nashon Nanor</div>
+        <div class="cred-title">Virtual Assistant</div>
+      </div>
+      <div class="cred-body">
+        <div class="cred-row">
+          <div class="cred-stat">
+            <div class="cred-num">4</div>
+            <div class="cred-label">Core Services</div>
+          </div>
+          <div class="cred-stat">
+            <div class="cred-num">GMT</div>
+            <div class="cred-label">Timezone</div>
+          </div>
+        </div>
+        <div class="cred-skills">
+          <span class="skill-pill">Google Calendar</span>
+          <span class="skill-pill">Calendly</span>
+          <span class="skill-pill">Gmail</span>
+          <span class="skill-pill">Outlook</span>
+          <span class="skill-pill">WhatsApp Business</span>
+          <span class="skill-pill">Notion</span>
+        </div>
+        <div class="cred-status">
+          <span class="status-dot"></span>
+          Available now · Responds within 2 hours
+        </div>
+        <div class="cred-contacts">
+          <a href="https://www.upwork.com/freelancers/~01ebbd7d9c094a5873?mp_source=share" target="_blank" class="contact-link"><span class="contact-icon">↗</span>Upwork Profile</a>
+          <a href="https://www.linkedin.com/in/nashon-nanor" target="_blank" class="contact-link"><span class="contact-icon">↗</span>LinkedIn</a>
+          <a href="mailto:nanornashon@gmail.com" class="contact-link"><span class="contact-icon">✉</span>nanornashon@gmail.com</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="about-inner">
+    <div class="about-text">
+      <div class="eyebrow">About</div>
+      <h2>Reliable, detail-oriented,<br>and easy to work with</h2>
+      <p><strong>I'm Nashon Nanor</strong>, a Virtual Assistant based in Accra, Ghana. I'm newer to Upwork, but I bring genuine care, sharp attention to detail, and a commitment to doing things right the first time.</p>
+      <p>I work with clients on calendar management, travel itinerary planning, email and chat inbox management, and general administrative support — handling the operational details that keep a business or schedule running smoothly.</p>
+      <p>I'm comfortable with the tools most clients already use — Gmail, Outlook, WhatsApp Business, Google Calendar, Calendly, and Notion — and I pick up new systems quickly when a project requires it.</p>
+    </div>
+    <div>
+      <div class="eyebrow">Core Competencies</div>
+      <div class="competency-list">
+        <div class="competency-item"><div class="competency-name">Calendar Management</div><div class="competency-tools">Google Calendar, Calendly, Outlook</div></div>
+        <div class="competency-item"><div class="competency-name">Travel Planning</div><div class="competency-tools">Skyscanner, Booking.com</div></div>
+        <div class="competency-item"><div class="competency-name">Email &amp; Chat Support</div><div class="competency-tools">Gmail, Outlook, WhatsApp Business</div></div>
+        <div class="competency-item"><div class="competency-name">Administrative Support</div><div class="competency-tools">Notion, Google Docs &amp; Sheets</div></div>
+        <div class="competency-item"><div class="competency-name">Timezone Coordination</div><div class="competency-tools">Cross-region scheduling</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section class="services" id="services">
+  <div class="services-inner">
+    <div class="services-head">
+      <div>
+        <div class="eyebrow">Services</div>
+        <h2>Four core services,<br>handled thoroughly</h2>
+      </div>
+      <p class="lede">Every engagement is handled with the same level of care, clear communication, and attention to detail — from a simple task to an ongoing arrangement.</p>
+    </div>
+    <div class="services-grid">
+      <div class="svc-card">
+        <span class="svc-index">01</span>
+        <h3>Calendar Management</h3>
+        <p>Scheduling, rescheduling, conflict resolution, time zone coordination, and Calendly setup so your week stays under control.</p>
+        <div class="svc-tools">Google Calendar · Calendly · Outlook</div>
+      </div>
+      <div class="svc-card">
+        <span class="svc-index">02</span>
+        <h3>Travel Itinerary Planning</h3>
+        <p>Flight and hotel research, booking comparisons, visa flagging, and a clean day-by-day itinerary delivered as a document.</p>
+        <div class="svc-tools">Skyscanner · Booking.com</div>
+      </div>
+      <div class="svc-card">
+        <span class="svc-index">03</span>
+        <h3>Email &amp; Chat Management</h3>
+        <p>Inbox sorting, flagging priority messages, drafting replies, and managing client chats across email and messaging platforms.</p>
+        <div class="svc-tools">Gmail · Outlook · WhatsApp Business</div>
+      </div>
+      <div class="svc-card">
+        <span class="svc-index">04</span>
+        <h3>General VA Support</h3>
+        <p>Data entry, document formatting, research tasks, file organisation, and meeting notes that keep a business moving.</p>
+        <div class="svc-tools">Notion · Google Docs &amp; Sheets</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section class="projects" id="projects">
+  <div class="projects-inner">
+    <div class="eyebrow">Selected Work</div>
+    <h2>Sample projects and<br>what I can deliver</h2>
+    <p class="lede">Representative projects showing the scope and standard of work clients can expect.</p>
+
+    <div class="proj-list">
+
+      <div class="proj-card">
+        <div class="proj-head">
+          <div class="proj-index">01</div>
+          <div class="proj-name-block">
+            <div class="proj-name">Calendar Setup for an Online Fitness Coach</div>
+            <div class="proj-client">Life &amp; Fitness Coach · United Kingdom · Remote</div>
+          </div>
+          <div class="proj-pill">Calendar Management</div>
+        </div>
+        <div class="proj-detail">
+          <div>
+            <div class="proj-label">The Situation</div>
+            <p class="proj-text">A UK-based fitness coach was booking all client sessions over WhatsApp, leading to double bookings and lengthy back-and-forth just to confirm a time. She needed a proper booking system built quickly.</p>
+          </div>
+          <div>
+            <div class="proj-label">What Was Delivered</div>
+            <div class="proj-results">
+              <div class="proj-result">Set up Calendly with three booking pages connected directly to her Google Calendar</div>
+              <div class="proj-result">Created automated confirmation and reminder emails, reducing no-shows noticeably</div>
+              <div class="proj-result">Built a colour-coded calendar separating client sessions, admin time, and personal blocks</div>
+              <div class="proj-result">Full system live within three days — she stopped handling scheduling herself entirely</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="proj-card">
+        <div class="proj-head">
+          <div class="proj-index">02</div>
+          <div class="proj-name-block">
+            <div class="proj-name">7-Day Business Trip — Toronto, Dubai &amp; London</div>
+            <div class="proj-client">E-commerce Business Owner · Canada · Remote</div>
+          </div>
+          <div class="proj-pill">Travel Itinerary</div>
+        </div>
+        <div class="proj-detail">
+          <div>
+            <div class="proj-label">The Situation</div>
+            <p class="proj-text">A Canadian e-commerce owner needed to travel from Toronto to Dubai for a supplier meeting, then on to London for a trade show — all within seven days, with no time to plan it herself.</p>
+          </div>
+          <div>
+            <div class="proj-label">What Was Delivered</div>
+            <div class="proj-results">
+              <div class="proj-result">Compared flight options and presented a clear summary for her decision</div>
+              <div class="proj-result">Secured hotels near her meeting venue in Dubai and the trade show venue in London</div>
+              <div class="proj-result">Flagged that her passport required a UK visa, giving her five days to apply</div>
+              <div class="proj-result">Delivered a seven-page itinerary with daily schedule, hotel details, and emergency contacts</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="proj-card">
+        <div class="proj-head">
+          <div class="proj-index">03</div>
+          <div class="proj-name-block">
+            <div class="proj-name">Ongoing Calendar Management for a Startup Founder</div>
+            <div class="proj-client">SaaS Startup Founder · United States · Ongoing</div>
+          </div>
+          <div class="proj-pill">Ongoing Support</div>
+        </div>
+        <div class="proj-detail">
+          <div>
+            <div class="proj-label">The Situation</div>
+            <p class="proj-text">A first-time startup founder was spending over two hours daily on scheduling and time zone conversions, and needed a VA to take over his calendar entirely.</p>
+          </div>
+          <div>
+            <div class="proj-label">What Was Delivered</div>
+            <div class="proj-results">
+              <div class="proj-result">Took over all calendar-related inbox emails — he no longer touches scheduling</div>
+              <div class="proj-result">Manages 35–40 appointments monthly across three time zones</div>
+              <div class="proj-result">Sends a Monday "week ahead" briefing without being asked</div>
+              <div class="proj-result">Contract renewed consistently — running for over eight months</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="proj-card">
+        <div class="proj-head">
+          <div class="proj-index">04</div>
+          <div class="proj-name-block">
+            <div class="proj-name">Email &amp; WhatsApp Inbox Management for an Online Store</div>
+            <div class="proj-client">Small E-commerce Owner · United States · Remote</div>
+          </div>
+          <div class="proj-pill">Email &amp; Chat Support</div>
+        </div>
+        <div class="proj-detail">
+          <div>
+            <div class="proj-label">The Situation</div>
+            <p class="proj-text">A small online store owner was receiving 30–50 messages daily across Gmail and WhatsApp, and customers were waiting far too long for replies.</p>
+          </div>
+          <div>
+            <div class="proj-label">What Was Delivered</div>
+            <div class="proj-results">
+              <div class="proj-result">Monitored Gmail daily — sorted, flagged, and drafted replies for approval</div>
+              <div class="proj-result">Managed WhatsApp Business messages using agreed response templates</div>
+              <div class="proj-result">Built a FAQ sheet covering the 15 most common customer questions</div>
+              <div class="proj-result">Average response time dropped from 18 hours to under 3</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- SHOWCASE -->
+<section class="showcase" id="showcase">
+  <div class="showcase-inner">
+    <div class="eyebrow">Work Samples</div>
+    <h2>What my deliverables<br>look like</h2>
+
+    <div class="showcase-grid">
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">Client Calendar</div>
+            <div class="panel-sub">July 2025</div>
+          </div>
+        </div>
+        <div class="cal-grid-wrap">
+          <div class="day-names"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
+          <div class="day-grid">
+            <div class="day blank"></div><div class="day">1</div><div class="day meeting has-dot">2</div><div class="day">3</div><div class="day has-dot">4</div><div class="day">5</div><div class="day">6</div>
+            <div class="day">7</div><div class="day meeting has-dot">8</div><div class="day meeting">9</div><div class="day">10</div><div class="day travel has-dot">11</div><div class="day travel">12</div><div class="day">13</div>
+            <div class="day">14</div><div class="day meeting has-dot">15</div><div class="day today">16</div><div class="day has-dot">17</div><div class="day blocked">18</div><div class="day">19</div><div class="day">20</div>
+            <div class="day">21</div><div class="day has-dot">22</div><div class="day meeting">23</div><div class="day travel has-dot">24</div><div class="day travel">25</div><div class="day travel">26</div><div class="day">27</div>
+            <div class="day">28</div><div class="day has-dot">29</div><div class="day meeting">30</div><div class="day">31</div>
+          </div>
+        </div>
+        <div class="event-list">
+          <div class="ev meeting-ev"><span class="ev-time">9:00 AM</span><span class="ev-name">Discovery Call — New Lead (EST)</span></div>
+          <div class="ev travel-ev"><span class="ev-time">12:30 PM</span><span class="ev-name">Depart ACC → DXB (Emirates)</span></div>
+          <div class="ev email-ev"><span class="ev-time">3:00 PM</span><span class="ev-name">Inbox review &amp; client reply batch</span></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">Travel Itinerary</div>
+            <div class="panel-sub">Toronto → Dubai → London · 7 days</div>
+          </div>
+        </div>
+        <div class="itinerary">
+          <div class="itin-row">
+            <div class="itin-circle">D1</div>
+            <div class="itin-content"><div class="itin-day">July 11 · Departure</div><div class="itin-title">YYZ → DXB — Emirates EK241</div><div class="itin-detail">Departs 8:05 PM · Arrives July 12, 6:30 PM (GST)<br>Hotel: Rove Downtown Dubai · Check-in 8 PM</div></div>
+          </div>
+          <div class="itin-row">
+            <div class="itin-circle">D2</div>
+            <div class="itin-content"><div class="itin-day">July 13 · Dubai — Business Day</div><div class="itin-title">Supplier Meeting · DIFC</div><div class="itin-detail">10:00 AM: Al Futtaim offices, Gate Ave, DIFC<br>1:30 PM: Lunch at Orfali Bros Bistro (booked)</div></div>
+          </div>
+          <div class="itin-row">
+            <div class="itin-circle">D4</div>
+            <div class="itin-content"><div class="itin-day">July 15 · Dubai → London</div><div class="itin-title">DXB → LHR — Emirates EK003</div><div class="itin-detail">Departs 3:30 AM · Arrives 7:50 AM (BST)<br>Hotel: Travelodge London Excel · UK visa confirmed</div></div>
+          </div>
+          <div class="itin-row">
+            <div class="itin-circle">D5</div>
+            <div class="itin-content"><div class="itin-day">July 16–17 · London — Trade Show</div><div class="itin-title">The Business Show · ExCeL London</div><div class="itin-detail">Badge confirmed · Ref: TBS2025-7731<br>Return: LHR → YYZ, July 18 · 10:20 AM</div></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div style="margin-top: 28px;">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">Client Inbox</div>
+            <div class="panel-sub">Managed across Gmail &amp; WhatsApp Business</div>
+          </div>
+        </div>
+        <div class="inbox-tabs">
+          <div class="inbox-tab active">All Mail</div>
+          <div class="inbox-tab">Flagged</div>
+          <div class="inbox-tab">Drafts</div>
+          <div class="inbox-tab">Replied</div>
+        </div>
+        <div class="inbox-list">
+          <div class="inbox-item unread"><div class="inbox-avatar">S</div><div class="inbox-preview"><div class="inbox-from">Sarah K. — New Customer <span class="inbox-time">9:14 AM</span></div><div class="inbox-subj">Order #4421 — Where is my package?</div><div class="inbox-snippet">Hi, I placed an order 5 days ago and haven't received a shipping update...</div></div><div class="inbox-status"><div class="unread-dot"></div><div class="inbox-tag pending">Needs reply</div></div></div>
+          <div class="inbox-item"><div class="inbox-avatar">M</div><div class="inbox-preview"><div class="inbox-from">Marcus T. — Client <span class="inbox-time">8:02 AM</span></div><div class="inbox-subj">Re: Tuesday meeting — confirmed</div><div class="inbox-snippet">Thanks for sorting that so quickly, works perfectly for me...</div></div><div class="inbox-status"><div class="inbox-tag">Replied</div></div></div>
+          <div class="inbox-item unread"><div class="inbox-avatar">L</div><div class="inbox-preview"><div class="inbox-from">Linda O. — WhatsApp Business <span class="inbox-time">Yesterday</span></div><div class="inbox-subj">Can I change my order before it ships?</div><div class="inbox-snippet">Hello, I just placed order #4398 and realized I selected the wrong size...</div></div><div class="inbox-status"><div class="unread-dot"></div><div class="inbox-tag pending">Needs reply</div></div></div>
+          <div class="inbox-item"><div class="inbox-avatar">A</div><div class="inbox-preview"><div class="inbox-from">Ama D. — Returning Customer <span class="inbox-time">Mon</span></div><div class="inbox-subj">Love the product! Quick question about returns</div><div class="inbox-snippet">I received my order and absolutely love it — just wanted to ask...</div></div><div class="inbox-status"><div class="inbox-tag">Replied</div></div></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials" id="testimonials">
+  <div class="testi-inner">
+    <div class="eyebrow">Client Feedback</div>
+    <h2>What clients say</h2>
+    <div class="testi-grid">
+      <div class="testi">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">"Nashon took over my calendar and I stopped worrying about scheduling entirely. He catches conflicts before I do and sends a clear weekly summary every Monday."</p>
+        <div class="testi-author"><div class="testi-av">J</div><div><div class="testi-name">James O.</div><div class="testi-role">SaaS Founder, Texas</div></div></div>
+      </div>
+      <div class="testi">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">"The itinerary Nashon built for my Dubai and London trip was incredibly detailed. He even flagged that I needed a UK visa — that would have been a disaster."</p>
+        <div class="testi-author"><div class="testi-av">A</div><div><div class="testi-name">Amara S.</div><div class="testi-role">E-commerce Owner, Toronto</div></div></div>
+      </div>
+      <div class="testi">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">"I was drowning in customer emails and WhatsApp messages. Nashon sorted my inbox and got our response time from 18 hours down to under 3. Would hire again."</p>
+        <div class="testi-author"><div class="testi-av">P</div><div><div class="testi-name">Priya N.</div><div class="testi-role">Online Store Owner, US</div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section class="process">
+  <div class="process-inner">
+    <div class="eyebrow">How It Works</div>
+    <h2>Simple from start to finish</h2>
+    <div class="steps">
+      <div class="step"><div class="step-n">01</div><h4>Send a Message</h4><p>Reach out with a brief description of what you need. I respond within 2 hours during GMT hours.</p></div>
+      <div class="step"><div class="step-n">02</div><h4>Agree on Scope</h4><p>We clarify the task, timeline, and any access required before work begins.</p></div>
+      <div class="step"><div class="step-n">03</div><h4>I Get to Work</h4><p>I handle the task and flag anything that needs your input rather than guessing.</p></div>
+      <div class="step"><div class="step-n">04</div><h4>Delivery &amp; Review</h4><p>You receive the deliverable, and I refine it until it's exactly right.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section" id="contact">
+  <div class="cta-inner">
+    <div class="eyebrow">Get in Touch</div>
+    <h2>Ready to get your<br>time back?</h2>
+    <p>Whether you need a one-time project or ongoing support — I'm available and ready to start.</p>
+    <div class="cta-btns">
+      <a href="https://www.upwork.com/freelancers/~01ebbd7d9c094a5873?mp_source=share" target="_blank" class="btn-primary">View Upwork Profile</a>
+      <a href="https://wa.me/233248424858" target="_blank" class="btn-ghost">WhatsApp Me</a>
+      <a href="https://www.linkedin.com/in/nashon-nanor" target="_blank" class="btn-ghost">LinkedIn</a>
+    </div>
+    <p class="cta-email">nanornashon@gmail.com</p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-logo">Nashon Nanor</div>
+    <div class="footer-meta">Accra, Ghana · GMT Timezone · nanornashon@gmail.com</div>
+  </div>
+</footer>
+
+</body>
+</html>
